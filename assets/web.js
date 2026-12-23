@@ -74,7 +74,7 @@
   $$('[data-foto]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); fotky = $$('[data-foto]').filter(x => !x.hidden); i = fotky.indexOf(a); foto(); otevri(); }));
   $$('[data-video]').forEach(b => {
     const nahled = $('video', b);
-    b.addEventListener('click', () => { const v = document.createElement('video'); v.src = b.dataset.video; v.controls = v.autoplay = v.playsInline = true; box.replaceChildren(v); otevri(); });
+    b.addEventListener('click', () => { const v = document.createElement('video'); v.src = b.dataset.video; v.controls = v.autoplay = v.playsInline = v.muted = true; box.replaceChildren(v); otevri(); });
     if (!nahled) return;
     b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') nahled.play().then(() => b.classList.add('hraje')).catch(() => {}); });
     b.addEventListener('pointerleave', () => { nahled.pause(); b.classList.remove('hraje'); });
