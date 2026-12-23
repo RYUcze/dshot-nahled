@@ -59,7 +59,9 @@
 
   // prohlížeč videí a fotek
   const lb = $('[data-lb]'), box = $('[data-lb-obsah]'); let fotky = [], i = 0;
-  const foto = () => { const im = new Image(); im.src = fotky[i].href; im.alt = $('img', fotky[i]).alt; box.replaceChildren(im); };
+  const foto = () => { const im = new Image(); im.src = fotky[i].href; im.alt = $('img', fotky[i])?.alt || '';
+    const p = fotky[i].dataset.popisek, t = document.createElement('p'); t.className = 'lb-p'; t.textContent = p || '';
+    box.replaceChildren(im, ...(p ? [t] : [])); };
   const krok = d => { if (fotky.length) { i = (i + d + fotky.length) % fotky.length; foto(); } };
   const otevri = () => { lb.classList.toggle('jedno', !fotky.length); lb.showModal(); };
   $$('[data-krok]').forEach(b => b.addEventListener('click', () => krok(+b.dataset.krok)));
@@ -68,6 +70,8 @@
   lb.addEventListener('click', e => { if (e.target === box) lb.close(); });
   lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') krok(1); if (e.key === 'ArrowLeft') krok(-1); });
   $$('[data-fotky] a').forEach((a, n, vse) => a.addEventListener('click', e => { e.preventDefault(); fotky = vse; i = n; foto(); otevri(); }));
+  // fotky v mřížce tvorby: listuje se jen mezi právě zobrazenými
+  $$('[data-foto]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); fotky = $$('[data-foto]').filter(x => !x.hidden); i = fotky.indexOf(a); foto(); otevri(); }));
   $$('[data-video]').forEach(b => {
     const nahled = $('video', b);
     b.addEventListener('click', () => { const v = document.createElement('video'); v.src = b.dataset.video; v.controls = v.autoplay = v.playsInline = true; box.replaceChildren(v); otevri(); });
@@ -79,7 +83,7 @@
   // filtr tvorby
   $$('[data-filtr] button').forEach(b => b.addEventListener('click', () => {
     $$('[data-filtr] button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    const vypis = $('[data-vypis]'); vypis.className = b.dataset.f === 'vse' ? 'mriz' : 'vypis';
+    const vypis = $('[data-vypis]'); vypis.className = b.dataset.f === 'vse' ? vypis.dataset.trida : 'vypis';
     $$('.video', vypis).forEach(v => v.hidden = b.dataset.f !== 'vse' && v.dataset.typ !== b.dataset.f);
   }));
 
@@ -111,13 +115,56 @@
     kresli();
   }
 
-  // formulář: statický náhled, nic neodesílá
+  // poptávka: odešle se na pozadí; ve statickém náhledu (bez data-kontrola) se nikam neposílá
   const form = $('[data-form]');
-  form?.addEventListener('submit', e => {
+  form?.addEventListener('submit', async e => {
     e.preventDefault();
-    const spatne = $$('[required]', form).filter(x => { const v = !x.checkValidity(); x.setAttribute('aria-invalid', v); return v; });
-    const s = $('[data-stav]');
-    if (spatne.length) { s.textContent = 'Doplňte prosím zvýrazněná pole.'; spatne[0].focus(); return; }
-    s.textContent = form.dataset.odeslano; // TODO: napojit na odeslání, statická verze nic neposílá
+    const s = $('[data-stav]'), b = $('[type=submit]', form);
+    const oznac = je => { const x = $$('[required]', form).filter(p => { const v = je(p); p.setAttribute('aria-invalid', v); return v; }); x[0]?.focus(); return x.length; };
+    if (oznac(p => !p.checkValidity() || (p.type !== 'checkbox' && !p.value.trim()))) { s.textContent = 'Doplňte prosím zvýrazněná pole.'; return; }
+    if (!form.dataset.kontrola) { s.textContent = form.dataset.odeslano; return; }
+    const data = new FormData(form);
+    data.set('kontrola', [...form.dataset.kontrola].reverse().join(''));
+    b.disabled = true; s.textContent = 'Odesílám…';
+    try {
+      const o = await (await fetch(form.action, { method: 'POST', body: data, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();
+      s.textContent = o.zprava;
+      if (o.ok) { form.reset(); $$('[data-den]').forEach(x => x.setAttribute('aria-pressed', false)); }
+      else if (o.pole?.length) oznac(p => o.pole.includes(p.name));
+    } catch { s.textContent = 'Odeslání se nepovedlo. Zkuste to prosím znovu, nebo nám napište e-mail.'; }
+    b.disabled = false;
   });
+
+  // Návštěvnost: jedno pípnutí za zobrazení stránky, server ukládá jen denní součty bez cookies.
+  const { hit, ga, gaSouhlas } = document.body.dataset;
+  if (hit && navigator.sendBeacon && !navigator.webdriver) {
+    const posli = () => {
+      const d = new URLSearchParams({ p: location.pathname, r: document.referrer }), k = new URLSearchParams(location.search).get('utm_source');
+      if (k) d.set('c', k);
+      navigator.sendBeacon(hit, d);
+    };
+    // stránky přednačtené na pozadí počítat, až je člověk opravdu uvidí
+    if (document.visibilityState === 'visible') posli();
+    else document.addEventListener('visibilitychange', posli, { once: true });
+  }
+
+  // Google Analytics a lišta cookies; se zapnutou lištou se měření spustí až po souhlasu
+  const klic = 'dshot-cookies', volba = (() => { try { return localStorage.getItem(klic); } catch { return null; } })();
+  const mereni = () => {
+    if (!ga || window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', ga);
+    const x = document.createElement('script'); x.async = true; x.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga); document.head.append(x);
+  };
+  if (gaSouhlas === undefined || volba === 'yes') mereni();
+  const cookies = $('[data-cookies]');
+  if (cookies && !volba) {
+    cookies.hidden = false;
+    $$('[data-volba]', cookies).forEach(b => b.addEventListener('click', () => {
+      try { localStorage.setItem(klic, b.dataset.volba); } catch { /* soukromý režim: zeptáme se příště */ }
+      cookies.hidden = true;
+      if (b.dataset.volba === 'yes') mereni();
+    }));
+  }
 })();
