@@ -1,0 +1,103 @@
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const klid = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // mobilní menu
+  const m = $('[data-menu]'), nav = $('#nav');
+  m.addEventListener('click', () => { const o = nav.classList.toggle('je'); m.setAttribute('aria-expanded', o); m.textContent = o ? 'Zavřít' : 'Menu'; });
+
+  // zmenšení lišty po odscrollování
+  const lista = () => document.documentElement.classList.toggle('dole', scrollY > 40);
+  addEventListener('scroll', lista, { passive: true }); lista();
+
+  const hero = $('[data-hero]');
+  if (hero && klid) { hero.removeAttribute('autoplay'); hero.pause(); }
+
+  // porovnání fotka / termokamera
+  $$('[data-cmp]').forEach(c => {
+    const vstup = $('input', c), nastav = p => c.style.setProperty('--p', p + '%');
+    vstup.addEventListener('input', () => nastav(vstup.value));
+    if (!('auto' in c.dataset)) return;
+    // Pomalé kývání, dokud si návštěvník posuvník sám nevezme.
+    // Kdo má v systému vypnuté animace, uvidí jen dvě menší kývnutí jako nápovědu.
+    const stred = +vstup.value; let bezi = false, konec = false, cas = 0, minule = 0;
+    const krokuj = t => {
+      if (!bezi || konec) return;
+      cas += Math.min(t - minule, 50); minule = t;
+      if (klid && cas > 1300 * 4 * Math.PI) { konec = true; nastav(stred); return; }
+      const p = stred + (klid ? 6 : 9) * Math.sin(cas / 1300); nastav(p.toFixed(2)); vstup.value = p;
+      requestAnimationFrame(krokuj);
+    };
+    const stop = () => { konec = true; };
+    ['pointerdown', 'keydown', 'input'].forEach(u => vstup.addEventListener(u, stop, { once: true }));
+    new IntersectionObserver(([z]) => {
+      const vidi = z.isIntersecting;
+      if (vidi && !bezi) { bezi = true; minule = performance.now(); requestAnimationFrame(krokuj); }
+      if (!vidi) bezi = false;
+    }, { threshold: .25 }).observe(c);
+  });
+
+  // prohlížeč videí a fotek
+  const lb = $('[data-lb]'), box = $('[data-lb-obsah]'); let fotky = [], i = 0;
+  const foto = () => { const im = new Image(); im.src = fotky[i].href; im.alt = $('img', fotky[i]).alt; box.replaceChildren(im); };
+  const krok = d => { if (fotky.length) { i = (i + d + fotky.length) % fotky.length; foto(); } };
+  const otevri = () => { lb.classList.toggle('jedno', !fotky.length); lb.showModal(); };
+  $$('[data-krok]').forEach(b => b.addEventListener('click', () => krok(+b.dataset.krok)));
+  $('[data-zavrit]').addEventListener('click', () => lb.close());
+  lb.addEventListener('close', () => { box.replaceChildren(); fotky = []; });
+  lb.addEventListener('click', e => { if (e.target === box) lb.close(); });
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') krok(1); if (e.key === 'ArrowLeft') krok(-1); });
+  $$('[data-fotky] a').forEach((a, n, vse) => a.addEventListener('click', e => { e.preventDefault(); fotky = vse; i = n; foto(); otevri(); }));
+  $$('[data-video]').forEach(b => {
+    const nahled = $('video', b);
+    b.addEventListener('click', () => { const v = document.createElement('video'); v.src = b.dataset.video; v.controls = v.autoplay = v.playsInline = true; box.replaceChildren(v); otevri(); });
+    if (!nahled) return;
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') nahled.play().then(() => b.classList.add('hraje')).catch(() => {}); });
+    b.addEventListener('pointerleave', () => { nahled.pause(); b.classList.remove('hraje'); });
+  });
+
+  // filtr tvorby
+  $$('[data-filtr] button').forEach(b => b.addEventListener('click', () => {
+    $$('[data-filtr] button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const vypis = $('[data-vypis]'); vypis.className = b.dataset.f === 'vse' ? 'mriz' : 'vypis';
+    $$('.video', vypis).forEach(v => v.hidden = b.dataset.f !== 'vse' && v.dataset.typ !== b.dataset.f);
+  }));
+
+  // kalendář: MOCKUP. Funkci stav() později nahradí data z API.
+  const kal = $('[data-kalendar]');
+  if (kal) {
+    const dnes = new Date(); dnes.setHours(0, 0, 0, 0);
+    const popis = { volno: 'volno', dotaz: 'na dotaz', obsazeno: 'obsazeno' };
+    const stav = d => { const h = (d.getDate() * 7 + d.getMonth() * 13) % 11, v = d.getDay() % 6 === 0; return h < (v ? 5 : 2) ? 'obsazeno' : h < (v ? 7 : 5) ? 'dotaz' : 'volno'; };
+    const termin = $('[data-termin]'), mesice = $('[data-mesice]'), [zpet, dal] = $$('[data-posun]', kal);
+    let posun = 0, vybrano = '';
+    const mesic = m => {
+      const p = new Date(dnes.getFullYear(), dnes.getMonth() + m, 1), r = p.getFullYear(), me = p.getMonth();
+      const nazev = p.toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' }), dnu = new Date(r, me + 1, 0).getDate(), od = (p.getDay() + 6) % 7;
+      let h = `<table><caption>${nazev[0].toUpperCase() + nazev.slice(1)}</caption><thead><tr>${['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody><tr>${'<td></td>'.repeat(od)}`;
+      for (let n = 1; n <= dnu; n++) {
+        const d = new Date(r, me, n), s = stav(d), t = d.toLocaleDateString('cs-CZ');
+        h += '<td>' + (d < dnes ? `<span class="minule">${n}</span>` : s === 'obsazeno' ? `<span class="d-obsazeno" title="Obsazeno">${n}<span class="vh"> obsazeno</span></span>` : `<button type="button" class="d-${s}" data-den="${t}" aria-pressed="${t === vybrano}" aria-label="${t}, ${popis[s]}">${n}</button>`) + '</td>';
+        if ((n + od) % 7 === 0 && n < dnu) h += '</tr><tr>';
+      }
+      return h + '</tr></tbody></table>';
+    };
+    const kresli = () => { mesice.innerHTML = mesic(posun) + mesic(posun + 1); zpet.disabled = posun === 0; dal.disabled = posun === 11; };
+    kal.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.posun) { posun += +b.dataset.posun; kresli(); }
+      if (b.dataset.den) { vybrano = b.dataset.den; termin.value = vybrano; $$('[data-den]', kal).forEach(x => x.setAttribute('aria-pressed', x === b)); }
+    });
+    kresli();
+  }
+
+  // formulář: statický náhled, nic neodesílá
+  const form = $('[data-form]');
+  form?.addEventListener('submit', e => {
+    e.preventDefault();
+    const spatne = $$('[required]', form).filter(x => { const v = !x.checkValidity(); x.setAttribute('aria-invalid', v); return v; });
+    const s = $('[data-stav]');
+    if (spatne.length) { s.textContent = 'Doplňte prosím zvýrazněná pole.'; spatne[0].focus(); return; }
+    s.textContent = form.dataset.odeslano; // TODO: napojit na odeslání, statická verze nic neposílá
+  });
+})();

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termíny a poptávka | dShot Termo inspekce</title>
+<meta name="description" content="Volné termíny a poptávka termovizního měření.">
+<meta property="og:title" content="Termíny a poptávka | dShot Termo inspekce">
+<meta property="og:description" content="Volné termíny a poptávka termovizního měření.">
+<meta property="og:image" content="../assets/img/og-termo.jpg">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/web.css?v=4714848a"></head>
+<body class="w-droninspekce s-poptavka">
+<a class="skok" href="#obsah">Přejít na obsah</a>
+<header class="hd">
+  <nav class="prep" aria-label="Naše služby"><div class="wrap"><a href="../dshot/index.html"><span>Video produkce</span></a><a href="../droninspekce/index.html" aria-current="true"><span>Termo inspekce</span></a></div></nav>
+  <div class="wrap hd-in">
+    <a class="logo" href="index.html" aria-label="Úvodní stránka"><img src="../assets/img/logo-termo.webp" alt="dShot Production, Termo inspekce" width="900" height="378"></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav" data-menu>Menu</button>
+    <nav class="nav" id="nav" aria-label="Hlavní navigace"><a href="fotovoltaika.html">Fotovoltaika</a><a href="uniky-tepla.html">Úniky tepla</a><a href="protokol.html">Protokol</a><a href="cenik.html">Ceník</a><a href="poptavka.html" aria-current="page">Termíny a poptávka</a></nav>
+  </div>
+</header>
+<main id="obsah"><section class="hlava"><div class="wrap"><h1>Termíny a poptávka</h1><p class="lead">Vyberte orientační den a napište, co chcete zkontrolovat. Přesný termín doladíme podle počasí.</p></div></section>
+<section class="wrap popt">
+  <div class="kal" data-kalendar>
+    <div class="kal-h"><h2>Kdy máme volno</h2><div><button type="button" data-posun="-1" aria-label="Předchozí měsíc">‹</button><button type="button" data-posun="1" aria-label="Další měsíc">›</button></div></div>
+    <p>Vyberte den a datum se samo doplní do poptávky.</p>
+    <div class="kal-m" data-mesice></div>
+    <ul class="kal-l"><li class="d-volno">Volno</li><li class="d-dotaz">Na dotaz</li><li class="d-obsazeno">Obsazeno</li></ul>
+  </div>
+  <form class="form" id="formular" data-form novalidate data-odeslano="Tohle je náhled webu, poptávka se nikam neodeslala.">
+    <h2>Nezávazná poptávka</h2><p>Stačí pár údajů, zbytek doladíme po telefonu. Ozveme se do 24 hodin.</p>
+    <input type="hidden" name="web" value="droninspekce">
+    <label class="pul">Jméno<input name="jmeno" autocomplete="name" required></label>
+    <label class="pul">E-mail<input name="email" type="email" autocomplete="email" required></label>
+    <label class="pul">Telefon <small>nepovinné</small><input name="telefon" type="tel" autocomplete="tel"></label>
+    <label class="pul">Termín <small>vyberte v kalendáři nebo napište</small><input name="termin" data-termin></label>
+        <label class="pul">Adresa nebo obec<input name="adresa" autocomplete="street-address"></label>
+    <label class="pul">Výkon nebo velikost <small>kWp, m²</small><input name="velikost"></label>
+            <fieldset><legend>Co potřebujete zkontrolovat?</legend><label><input type="checkbox" name="zajem[]" value="Fotovoltaika na střeše"><span>Fotovoltaika na střeše</span></label><label><input type="checkbox" name="zajem[]" value="Pozemní elektrárna"><span>Pozemní elektrárna</span></label><label><input type="checkbox" name="zajem[]" value="Rodinný dům"><span>Rodinný dům</span></label><label><input type="checkbox" name="zajem[]" value="Bytový dům"><span>Bytový dům</span></label><label><input type="checkbox" name="zajem[]" value="Firma nebo škola"><span>Firma nebo škola</span></label></fieldset>
+    <label>Zpráva<textarea name="zprava" rows="5" placeholder="U elektrárny výkon v kWp a počet panelů, u domu přibližná velikost a co vás trápí." required></textarea></label>
+    <label class="souhlas"><input type="checkbox" name="souhlas" required><span>Souhlasím se zpracováním osobních údajů pro vyřízení poptávky. <a href="soukromi.html">Jak s nimi nakládáme</a></span></label>
+    <button class="btn" type="submit"><span>Odeslat poptávku</span></button>
+    <p class="form-stav" role="status" data-stav></p>
+  </form>
+</section>
+<section class="sek sek-alt"><div class="wrap dva"><div>
+  <h2>Radši napřímo?</h2>
+  <ul class="kontakt">
+    <li><a href="tel:+420734245307">+420 734 245 307</a></li><li><a href="tel:+420737354540">+420 737 354 540</a></li>    <li><a href="mailto:inspekce@dshot.cz">inspekce@dshot.cz</a></li>
+    <li><a href="https://wa.me/420734245307">Napsat na WhatsApp</a></li>
+  </ul><p>Zlínský kraj, po domluvě celá ČR</p></div>
+  <div><h2>Časté otázky</h2><div class="faq"><details><summary>Musí se elektrárna vypnout?</summary><p>Ne, naopak. Závady jsou vidět jen za provozu a na dostatečném slunci.</p></details><details><summary>Budete chodit po střeše?</summary><p>Ne, panely i střechu snímáme z dronu.</p></details><details><summary>Nahrazuje kontrola revizi?</summary><p>Nenahrazuje. Protokol je podklad pro servisní firmu nebo reklamaci, revizní zprávu elektroinstalace vystavuje revizní technik.</p></details><details><summary>Můžete létat nad zástavbou?</summary><p>Záleží na konkrétním místě. Před každým letem kontrolujeme vzdušný prostor a případná omezení. Pokud let možný není, řekneme vám to předem.</p></details></div>
+</div></div></section>
+</main>
+<footer class="ft"><div class="wrap">
+  <div><img src="../assets/img/logo-termo.webp" alt="dShot Production, Termo inspekce" width="900" height="378"><p>Termovizní kontroly fotovoltaik a budov, dronem i ze země.</p></div>
+  <ul><li><a href="fotovoltaika.html">Fotovoltaika</a></li><li><a href="uniky-tepla.html">Úniky tepla</a></li><li><a href="protokol.html">Protokol</a></li><li><a href="cenik.html">Ceník</a></li><li><a href="poptavka.html">Termíny a poptávka</a></li></ul>
+  <ul><li><a href="../dshot/index.html">Video produkce</a></li><li><a href="https://www.facebook.com/DroneShot.CZE" rel="noopener">Facebook</a></li><li><a href="https://www.youtube.com/@DroneShotCZ" rel="noopener">YouTube</a></li><li><a href="https://www.instagram.com/droneshot.cz" rel="noopener">Instagram</a></li></ul>
+  <ul><li><a href="tel:+420734245307">+420 734 245 307</a></li><li><a href="tel:+420737354540">+420 737 354 540</a></li><li><a href="mailto:inspekce@dshot.cz">inspekce@dshot.cz</a></li><li>Zlínský kraj, po domluvě celá ČR</li><li><a href="soukromi.html">Osobní údaje</a></li></ul>
+</div></footer>
+<dialog class="lb" data-lb aria-label="Prohlížeč"><button type="button" class="lb-x" data-zavrit aria-label="Zavřít">✕</button><div data-lb-obsah></div><button type="button" class="lb-n lb-l" data-krok="-1" aria-label="Předchozí">‹</button><button type="button" class="lb-n lb-r" data-krok="1" aria-label="Další">›</button></dialog>
+<script src="../assets/web.js?v=4714848a"></script>
+</body>
+</html>
