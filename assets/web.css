@@ -108,7 +108,7 @@ figcaption{margin-top:18px;color:var(--mut)}figcaption b{color:var(--txt);margin
 .th h1{font-size:clamp(2rem,3.9vw,3.5rem)}.th .odk{color:#ffb070}.th .odk:hover{color:#fff}
 .akce{display:flex;align-items:center;flex-wrap:wrap;gap:14px 26px;margin-top:22px}
 .th-p{padding-top:16px;color:#d9cfe4;max-width:1320px}
-.cmp{position:relative;overflow:hidden;container-type:size;aspect-ratio:16/10;background:var(--studena);user-select:none;touch-action:pan-y}
+.cmp{position:relative;overflow:hidden;container-type:size;aspect-ratio:16/10;background:var(--studena);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;cursor:ew-resize}
 .cmp-hero{aspect-ratio:auto;height:clamp(340px,62svh,720px)}
 .cmp-in{position:absolute;left:50%;bottom:0;width:max(100cqw,125cqh);aspect-ratio:5/4;transform:translateX(-50%)}
 .cmp-hero .cmp-in{bottom:max(-13cqw,calc((100cqh - 80cqw)*.42))}
@@ -116,7 +116,7 @@ figcaption{margin-top:18px;color:var(--mut)}figcaption b{color:var(--txt);margin
 .cmp-foto{position:absolute;inset:0;clip-path:polygon(0 0,calc(var(--p) + 12.5cqh) 0,calc(var(--p) - 12.5cqh) 100%,0 100%)}
 .cmp-rez{position:absolute;top:0;bottom:0;left:var(--p);width:5px;margin-left:-2px;background:var(--oranz);transform:skewX(-14.04deg)}
 .cmp-rez::after{content:"";position:absolute;left:50%;top:50%;width:58px;height:44px;translate:-50% -50%;background:var(--oranz) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 44'%3E%3Cpath d='M22 13 12 22l10 9zM36 13l10 9-10 9z'/%3E%3C/svg%3E")}
-.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.cmp img{pointer-events:none}
 .cmp:has(input:focus-visible){outline:4px solid var(--oranz);outline-offset:3px}
 .cmp-st{position:absolute;top:14px;padding:5px 12px;background:rgb(0 0 0/.72);color:#fff;font-size:.92rem;font-weight:650;pointer-events:none}.cmp-st-l{left:14px}.cmp-st-r{right:14px}
 .cmp-cele{aspect-ratio:5/4}

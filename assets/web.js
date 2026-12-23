@@ -17,6 +17,26 @@
   $$('[data-cmp]').forEach(c => {
     const vstup = $('input', c), nastav = p => c.style.setProperty('--p', p + '%');
     vstup.addEventListener('input', () => nastav(vstup.value));
+    // Tažení řešíme sami: posuvník v iOS jde chytit jen za úchyt, takhle funguje celá plocha.
+    // Samotný <input> zůstává pro klávesnici a čtečky.
+    let od = null, tahne = false;
+    const naBod = e => {
+      const r = c.getBoundingClientRect(), sikmo = (.5 - (e.clientY - r.top) / r.height) * r.height * .25;
+      const p = Math.max(0, Math.min(100, (e.clientX - r.left - sikmo) / r.width * 100));
+      nastav(p.toFixed(2)); vstup.value = p;
+    };
+    c.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      od = { id: e.pointerId, x: e.clientX }; tahne = e.pointerType === 'mouse';
+      if (tahne) { c.setPointerCapture(e.pointerId); naBod(e); }
+    });
+    c.addEventListener('pointermove', e => {
+      if (!od || e.pointerId !== od.id) return;
+      if (!tahne && Math.abs(e.clientX - od.x) > 4) { tahne = true; c.setPointerCapture(e.pointerId); }
+      if (tahne) naBod(e);
+    });
+    c.addEventListener('pointerup', e => { if (od && e.pointerId === od.id) naBod(e); od = null; });
+    c.addEventListener('pointercancel', () => { od = null; }); // prst posouvá stránku svisle
     if (!('auto' in c.dataset)) return;
     // Pomalé kývání, dokud si návštěvník posuvník sám nevezme.
     // Kdo má v systému vypnuté animace, uvidí jen dvě menší kývnutí jako nápovědu.
@@ -29,7 +49,7 @@
       requestAnimationFrame(krokuj);
     };
     const stop = () => { konec = true; };
-    ['pointerdown', 'keydown', 'input'].forEach(u => vstup.addEventListener(u, stop, { once: true }));
+    ['pointerdown', 'keydown', 'input'].forEach(u => c.addEventListener(u, stop, { once: true }));
     new IntersectionObserver(([z]) => {
       const vidi = z.isIntersecting;
       if (vidi && !bezi) { bezi = true; minule = performance.now(); requestAnimationFrame(krokuj); }
