@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="../assets/img/og-termo.jpg">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/web.css?v=2ee5c97a"></head>
+<link rel="stylesheet" href="../assets/web.css?v=af135540"></head>
 <body class="w-droninspekce s-poptavka">
 <a class="skok" href="#obsah">Přejít na obsah</a>
 <header class="hd">
@@ -26,9 +26,10 @@
 <section class="wrap popt">
   <div class="kal" data-kalendar>
     <div class="kal-h"><h2>Kdy máme volno</h2><div><button type="button" data-posun="-1" aria-label="Předchozí měsíc">‹</button><button type="button" data-posun="1" aria-label="Další měsíc">›</button></div></div>
-    <p>Vyberte den a datum se samo doplní do poptávky.</p>
+    <p>Vyberte den a datum se samo doplní do poptávky. Termín s vámi vždy potvrdíme po telefonu.</p>
+    <p class="kal-x" role="status" data-kal-chyba hidden>Volné termíny se teď nepodařilo načíst. Napište nám termín přímo do poptávky.</p>
     <div class="kal-m" data-mesice></div>
-    <ul class="kal-l"><li class="d-volno">Volno</li><li class="d-dotaz">Na dotaz</li><li class="d-obsazeno">Obsazeno</li></ul>
+    <ul class="kal-l"><li class="d-volno">Volno</li><li class="d-obsazeno">Obsazeno</li></ul>
   </div>
   <form class="form" id="formular" data-form novalidate data-odeslano="Tohle je náhled webu, poptávka se nikam neodeslala.">
     <h2>Nezávazná poptávka</h2><p>Stačí pár údajů, zbytek doladíme po telefonu. Ozveme se do 24 hodin.</p>
@@ -37,10 +38,10 @@
     <label class="pul">Jméno<input name="jmeno" autocomplete="name" required></label>
     <label class="pul">E-mail<input name="email" type="email" autocomplete="email" required></label>
     <label class="pul">Telefon <small>nepovinné</small><input name="telefon" type="tel" autocomplete="tel"></label>
-    <label class="pul">Termín <small>vyberte v kalendáři nebo napište</small><input name="termin" data-termin></label>
+    <label class="pul">Termín <small>vyberte v kalendáři nebo napište</small><input name="termin" data-termin><input type="hidden" name="datum" data-datum></label>
         <label class="pul">Adresa nebo obec<input name="adresa" autocomplete="street-address"></label>
     <label class="pul">Výkon nebo velikost <small>kWp, m²</small><input name="velikost"></label>
-            <fieldset><legend>Co potřebujete zkontrolovat?</legend><label><input type="checkbox" name="zajem[]" value="Fotovoltaika na střeše"><span>Fotovoltaika na střeše</span></label><label><input type="checkbox" name="zajem[]" value="Pozemní elektrárna"><span>Pozemní elektrárna</span></label><label><input type="checkbox" name="zajem[]" value="Rodinný dům"><span>Rodinný dům</span></label><label><input type="checkbox" name="zajem[]" value="Bytový dům"><span>Bytový dům</span></label><label><input type="checkbox" name="zajem[]" value="Firma nebo škola"><span>Firma nebo škola</span></label></fieldset>
+            <fieldset><legend>Co potřebujete zkontrolovat?</legend><label><input type="checkbox" name="zajem[]" value="fve_strecha"><span>Fotovoltaika na střeše</span></label><label><input type="checkbox" name="zajem[]" value="fve_pozemni"><span>Pozemní elektrárna</span></label><label><input type="checkbox" name="zajem[]" value="rodinny_dum"><span>Rodinný dům</span></label><label><input type="checkbox" name="zajem[]" value="bytovy_dum"><span>Bytový dům</span></label><label><input type="checkbox" name="zajem[]" value="firma_skola"><span>Firma nebo škola</span></label></fieldset>
     <label>Zpráva<textarea name="zprava" rows="5" placeholder="U elektrárny výkon v kWp a počet panelů, u domu přibližná velikost a co vás trápí." required></textarea></label>
     <label class="souhlas"><input type="checkbox" name="souhlas" required><span>Souhlasím se zpracováním osobních údajů pro vyřízení poptávky. <a href="soukromi.html">Jak s nimi nakládáme</a></span></label>
     <button class="btn" type="submit"><span>Odeslat poptávku</span></button>
@@ -62,6 +63,6 @@
   <ul><li><a href="tel:+420734245307">+420 734 245 307</a></li><li><a href="tel:+420737354540">+420 737 354 540</a></li><li><a href="mailto:inspekce@dshot.cz">inspekce@dshot.cz</a></li><li>Zlínský kraj, po domluvě celá ČR</li><li><a href="soukromi.html">Osobní údaje</a></li></ul>
 </div></footer>
 <dialog class="lb" data-lb aria-label="Prohlížeč"><button type="button" class="lb-x" data-zavrit aria-label="Zavřít">✕</button><div data-lb-obsah></div><button type="button" class="lb-n lb-l" data-krok="-1" aria-label="Předchozí">‹</button><button type="button" class="lb-n lb-r" data-krok="1" aria-label="Další">›</button></dialog>
-<script src="../assets/web.js?v=2ee5c97a"></script>
+<script src="../assets/web.js?v=af135540"></script>
 </body>
 </html>

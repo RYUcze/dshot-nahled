@@ -147,7 +147,7 @@ figcaption{margin-top:18px;color:var(--mut)}figcaption b{color:var(--txt);margin
 .kal-m button{cursor:pointer;font-weight:650}.kal-m button:hover{outline:2px solid var(--oranz)}
 .d-volno{--d:#1c5a3b;--dt:#fff}.d-dotaz{--d:#7a5200;--dt:#fff}.d-obsazeno{--d:transparent;--dt:var(--mut)}
 .w-droninspekce .d-volno{--d:#c9ecd8;--dt:#0d3a24}.w-droninspekce .d-dotaz{--d:#ffe3ad;--dt:#4a3200}
-.kal-m .d-volno,.kal-m .d-dotaz{background:var(--d);color:var(--dt)}.kal-m .d-obsazeno{color:var(--mut);background:repeating-linear-gradient(-76deg,transparent 0 6px,var(--cara) 6px 7px)}.kal-m .minule{color:var(--mut);opacity:.45}
+.kal-m .d-volno{background:var(--d);color:var(--dt)}.kal-m .d-obsazeno{color:var(--mut);background:repeating-linear-gradient(-76deg,transparent 0 6px,var(--cara) 6px 7px)}.kal-m .minule{color:var(--mut);opacity:.45}
 .kal-m button[aria-pressed=true]{background:var(--oranz);color:#000}
 .kal-l{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:.95rem}.kal-l li::before{content:"";display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-2px;background:var(--d);border:1px solid var(--cara)}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;background:var(--bg2);padding:clamp(20px,3vw,40px)}

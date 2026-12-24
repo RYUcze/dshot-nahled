@@ -87,12 +87,15 @@
     $$('.video', vypis).forEach(v => v.hidden = b.dataset.f !== 'vse' && v.dataset.typ !== b.dataset.f);
   }));
 
-  // kalendář: MOCKUP. Funkci stav() později nahradí data z API.
+  // kalendář volných dnů z dShot APP; statický náhled (bez adresy v data-kalendar) ukazuje smyšlené termíny
+  let zrusDen = () => {};
   const kal = $('[data-kalendar]');
   if (kal) {
     const dnes = new Date(); dnes.setHours(0, 0, 0, 0);
-    const popis = { volno: 'volno', dotaz: 'na dotaz', obsazeno: 'obsazeno' };
-    const stav = d => { const h = (d.getDate() * 7 + d.getMonth() * 13) % 11, v = d.getDay() % 6 === 0; return h < (v ? 5 : 2) ? 'obsazeno' : h < (v ? 7 : 5) ? 'dotaz' : 'volno'; };
+    const zdroj = kal.dataset.kalendar, volno = {}, chyba = $('[data-kal-chyba]'), datum = $('[data-datum]');
+    const klicDne = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const stav = d => { if (zdroj) { const m = volno[klicDne(d).slice(0, 7)]; return !m ? 'nic' : m[klicDne(d)] ? 'volno' : 'obsazeno'; }
+      const h = (d.getDate() * 7 + d.getMonth() * 13) % 11, v = d.getDay() % 6 === 0; return h < (v ? 6 : 3) ? 'obsazeno' : 'volno'; };
     const termin = $('[data-termin]'), mesice = $('[data-mesice]'), [zpet, dal] = $$('[data-posun]', kal);
     let posun = 0, vybrano = '';
     const mesic = m => {
@@ -101,18 +104,33 @@
       let h = `<table><caption>${nazev[0].toUpperCase() + nazev.slice(1)}</caption><thead><tr>${['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody><tr>${'<td></td>'.repeat(od)}`;
       for (let n = 1; n <= dnu; n++) {
         const d = new Date(r, me, n), s = stav(d), t = d.toLocaleDateString('cs-CZ');
-        h += '<td>' + (d < dnes ? `<span class="minule">${n}</span>` : s === 'obsazeno' ? `<span class="d-obsazeno" title="Obsazeno">${n}<span class="vh"> obsazeno</span></span>` : `<button type="button" class="d-${s}" data-den="${t}" aria-pressed="${t === vybrano}" aria-label="${t}, ${popis[s]}">${n}</button>`) + '</td>';
+        h += '<td>' + (d < dnes || s === 'nic' || (+d === +dnes && s !== 'volno') ? `<span class="minule">${n}</span>` : s === 'obsazeno' ? `<span class="d-obsazeno" title="Obsazeno">${n}<span class="vh"> obsazeno</span></span>` : `<button type="button" class="d-${s}" data-den="${t}" data-iso="${klicDne(d)}" aria-pressed="${t === vybrano}" aria-label="${t}, volno">${n}</button>`) + '</td>';
         if ((n + od) % 7 === 0 && n < dnu) h += '</tr><tr>';
       }
       return h + '</tr></tbody></table>';
     };
     const kresli = () => { mesice.innerHTML = mesic(posun) + mesic(posun + 1); zpet.disabled = posun === 0; dal.disabled = posun === 11; };
+    const nacti = async () => {
+      kresli();
+      if (!zdroj) return;
+      const mes = [posun, posun + 1].map(m => klicDne(new Date(dnes.getFullYear(), dnes.getMonth() + m, 1)).slice(0, 7));
+      const ok = await Promise.all(mes.map(async m => {
+        if (volno[m]) return true;
+        try { const o = await fetch(`${zdroj}?mesic=${m}`); volno[m] = o.ok && (await o.json()).dny || undefined; } catch { /* bez termínů, ukáže se zpráva */ }
+        return !!volno[m];
+      }));
+      chyba.hidden = ok.every(Boolean);
+      kresli();
+    };
+    // ručně přepsaný termín už neodpovídá dni vybranému v kalendáři
+    termin.addEventListener('input', () => { datum.value = vybrano = ''; $$('[data-den]', kal).forEach(x => x.setAttribute('aria-pressed', false)); });
     kal.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.posun) { posun += +b.dataset.posun; kresli(); }
-      if (b.dataset.den) { vybrano = b.dataset.den; termin.value = vybrano; $$('[data-den]', kal).forEach(x => x.setAttribute('aria-pressed', x === b)); }
+      if (b.dataset.posun) { posun += +b.dataset.posun; nacti(); }
+      if (b.dataset.den) { vybrano = b.dataset.den; termin.value = vybrano; datum.value = b.dataset.iso; $$('[data-den]', kal).forEach(x => x.setAttribute('aria-pressed', x === b)); }
     });
-    kresli();
+    zrusDen = () => { vybrano = datum.value = ''; };
+    nacti();
   }
 
   // poptávka: odešle se na pozadí; ve statickém náhledu (bez data-kontrola) se nikam neposílá
@@ -129,7 +147,7 @@
     try {
       const o = await (await fetch(form.action, { method: 'POST', body: data, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();
       s.textContent = o.zprava;
-      if (o.ok) { form.reset(); $$('[data-den]').forEach(x => x.setAttribute('aria-pressed', false)); }
+      if (o.ok) { form.reset(); zrusDen(); $$('[data-den]').forEach(x => x.setAttribute('aria-pressed', false)); }
       else if (o.pole?.length) oznac(p => o.pole.includes(p.name));
     } catch { s.textContent = 'Odeslání se nepovedlo. Zkuste to prosím znovu, nebo nám napište e-mail.'; }
     b.disabled = false;
