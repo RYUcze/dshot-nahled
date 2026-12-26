@@ -59,17 +59,51 @@
 
   // prohlížeč videí a fotek
   const lb = $('[data-lb]'), box = $('[data-lb-obsah]'); let fotky = [], i = 0;
-  const foto = () => { const im = new Image(); im.src = fotky[i].href; im.alt = $('img', fotky[i])?.alt || '';
+  const lbSdil = $('.lb-s'), sdilMenu = ukaz => $$('[data-sdil]').forEach(s => { $('.sdil-m', s).hidden = s !== ukaz; $('.sdil-b', s).setAttribute('aria-expanded', s === ukaz); });
+  const adresa = u => { try { history.replaceState(null, '', u); } catch { /* náhled otevřený ze souboru */ } };
+  const foto = () => { const im = new Image(); im.src = fotky[i].dataset.velka; im.draggable = false; im.alt = $('img', fotky[i])?.alt || '';
     const p = fotky[i].dataset.popisek, t = document.createElement('p'); t.className = 'lb-p'; t.textContent = p || '';
-    box.replaceChildren(im, ...(p ? [t] : [])); };
+    box.replaceChildren(im, ...(p ? [t] : [])); if (fotky[i].href) adresa(fotky[i].href); sdilMenu(false); };
   const krok = d => { if (fotky.length) { i = (i + d + fotky.length) % fotky.length; foto(); } };
-  const otevri = () => { lb.classList.toggle('jedno', !fotky.length); lb.showModal(); };
+  const otevri = () => { lb.classList.toggle('jedno', !fotky.length); if (lbSdil) lbSdil.hidden = !fotky[i]?.href; lb.showModal(); };
   $$('[data-krok]').forEach(b => b.addEventListener('click', () => krok(+b.dataset.krok)));
   $('[data-zavrit]').addEventListener('click', () => lb.close());
-  lb.addEventListener('close', () => { box.replaceChildren(); fotky = []; });
+  lb.addEventListener('close', () => { box.replaceChildren(); if (fotky[i]?.href) adresa(location.pathname); fotky = []; });
   lb.addEventListener('click', e => { if (e.target === box) lb.close(); });
   lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') krok(1); if (e.key === 'ArrowLeft') krok(-1); });
-  $$('[data-fotky] a').forEach((a, n, vse) => a.addEventListener('click', e => { e.preventDefault(); fotky = vse; i = n; foto(); otevri(); }));
+  $$('[data-fotky] a').forEach((a, n, vse) => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); fotky = vse; i = n; foto(); otevri(); }));
+  // sdílený odkaz ?foto=… otevře rovnou danou fotku
+  const chtena = new URLSearchParams(location.search).get('foto');
+  if (chtena) $$('[data-fotky] a').find(a => new URL(a.href).searchParams.get('foto') === chtena)?.click();
+
+  // sdílení galerie a jednotlivých fotek
+  $$('[data-sdil]').forEach(s => {
+    const co = () => s === lbSdil
+      ? { url: fotky[i].href, title: $('[data-fotky]').dataset.fotky }
+      : { url: location.origin + location.pathname, title: s.dataset.sdil };
+    $('.sdil-b', s).addEventListener('click', async () => {
+      const d = co();
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share(d); } catch { /* zrušeno */ } return; }
+      const u = encodeURIComponent(d.url);
+      $('[data-sit=facebook]', s).href = 'https://www.facebook.com/sharer/sharer.php?u=' + u;
+      $('[data-sit=whatsapp]', s).href = 'https://wa.me/?text=' + encodeURIComponent(d.title + ' ' + d.url);
+      $('[data-sit=x]', s).href = 'https://x.com/intent/tweet?url=' + u + '&text=' + encodeURIComponent(d.title);
+      sdilMenu($('.sdil-m', s).hidden ? s : false);
+    });
+    $$('a', s).forEach(a => a.addEventListener('click', () => sdilMenu(false)));
+    $('[data-sit=kopie]', s).addEventListener('click', async e => {
+      const b = e.currentTarget, d = co();
+      try { await navigator.clipboard.writeText(d.url); b.textContent = 'Zkopírováno'; } catch { prompt('Odkaz:', d.url); }
+      setTimeout(() => { b.textContent = 'Kopírovat odkaz'; sdilMenu(false); }, 1200);
+    });
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('[data-sdil]')) sdilMenu(false); });
+
+  // fotky: bez nabídky pravého tlačítka a přetažení na plochu
+  ['contextmenu', 'dragstart'].forEach(u => document.addEventListener(u, e => {
+    if (e.target.closest?.('.fotky, .gal, [data-foto]') || (e.target.tagName === 'IMG' && e.target.closest('[data-lb]'))) e.preventDefault();
+  }));
+
   // fotky v mřížce tvorby: listuje se jen mezi právě zobrazenými
   $$('[data-foto]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); fotky = $$('[data-foto]').filter(x => !x.hidden); i = fotky.indexOf(a); foto(); otevri(); }));
   $$('[data-video]').forEach(b => {
