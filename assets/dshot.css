@@ -101,3 +101,4 @@ body.w-dshot{--oranz:#ff6601;--uhel:0deg;--bg:#0a0a0a;--bg2:#141414;--karta:rgb(
 .w-dshot .fotky a{background:#1c1c1c;border-radius:10px;aspect-ratio:var(--r)}
 
 .w-dshot .sdil-b{border-radius:999px}.w-dshot .sdil-m{border-radius:12px}.w-dshot .sdil-m>*{border-radius:8px}
+@media (min-width:1000px){.w-dshot .ft .wrap{grid-template-columns:2.2fr 1.2fr 1.3fr 1fr 1.7fr}}
